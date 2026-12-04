@@ -40,11 +40,25 @@ def main():
     wanted = sha256_of(SRC)
     wanted_size = os.path.getsize(SRC)
     os.makedirs(os.path.dirname(DST), exist_ok=True)
-    shutil.copyfile(SRC, DST)
+    # Write to a temp file in the same directory and rename into place,
+    # so an interrupted run can never leave a partial /output/entry.png.
+    tmp = DST + ".tmp"
+    try:
+        shutil.copyfile(SRC, tmp)
+        got = sha256_of(tmp)
+        got_size = os.path.getsize(tmp)
+        if got != wanted or got_size != wanted_size:
+            print("copy mismatch: %s (%d bytes) != %s (%d bytes)"
+                  % (got, got_size, wanted, wanted_size), file=sys.stderr)
+            return 1
+        os.replace(tmp, DST)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
     got = sha256_of(DST)
     got_size = os.path.getsize(DST)
     if got != wanted or got_size != wanted_size:
-        print("copy mismatch: %s (%d bytes) != %s (%d bytes)"
+        print("final mismatch: %s (%d bytes) != %s (%d bytes)"
               % (got, got_size, wanted, wanted_size), file=sys.stderr)
         return 1
     print("wrote %s (%d bytes, sha256 %s)" % (DST, got_size, got))
