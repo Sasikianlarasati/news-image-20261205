@@ -165,7 +165,7 @@ def main():
     draw.text((64, strip_y + 12), "ALSO TODAY", font=font(SANS_BOLD, 17), fill=RED)
     draw.text(
         (64, strip_y + 38),
-        "Markets steady after the rate call  •  Storms lash the Med  •  ",
+        "Markets steady after the rate call  •  Storms lash the Med",
         font=font(SANS, 17), fill=INK,
     )
     draw.text(

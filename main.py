@@ -41,8 +41,8 @@ def main():
                 if not chunk:
                     break
                 dst.write(chunk)
-        if sha256_of(tmp_path) != source_hash:
-            print("error: temp copy failed SHA-256 check", file=sys.stderr)
+        if sha256_of(tmp_path) != source_hash or os.path.getsize(tmp_path) != source_size:
+            print("error: temp copy failed verification (hash or size)", file=sys.stderr)
             os.unlink(tmp_path)
             return 1
         os.replace(tmp_path, DEST)
